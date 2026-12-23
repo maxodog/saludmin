@@ -1,0 +1,22 @@
+name: SaludMin
+options:
+  bundleIdPrefix: cl.maxsilva
+targets:
+  SaludMin:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [Sources]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSHealthShareUsageDescription: Leer tus pasos y minutos de ejercicio.
+    entitlements:
+      path: SaludMin.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cl.maxsilva.saludmin
+        SWIFT_VERSION: "5.0"

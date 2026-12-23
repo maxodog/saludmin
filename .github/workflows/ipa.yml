@@ -1,0 +1,22 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: |
+          xcodebuild -project SaludMin.xcodeproj -scheme SaludMin -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/SaludMin.app Payload/
+          # Firma ad hoc para que el instalador vea el permiso de HealthKit
+          codesign --force --sign - --entitlements SaludMin.entitlements Payload/SaludMin.app
+          zip -qr SaludMin.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaludMin
+          path: SaludMin.ipa
