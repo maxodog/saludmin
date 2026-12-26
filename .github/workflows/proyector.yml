@@ -1,0 +1,26 @@
+name: Proyector
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/proyector.yml", "proyector/**"]
+jobs:
+  build:
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && cd proyector && xcodegen generate
+      - run: |
+          cd proyector
+          xcodebuild -project Proyector.xcodeproj -scheme Proyector -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          cd proyector
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Proyector.app Payload/
+          test -d Payload/Proyector.app/PlugIns/ProyectorEmision.appex
+          zip -qr Proyector.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Proyector
+          path: proyector/Proyector.ipa
